@@ -54,8 +54,10 @@ section .hd>*{transform:translateY(24px);opacity:0;transition:.6s cubic-bezier(.
 <div id="go"><h1 id="h">Un instant</h1><p id="p">Ton Wrapped se prépare.</p><form id="cf" class="hid"><input id="ci" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="JJMMAA" aria-label="Code à 6 chiffres"><button>Ouvrir</button></form><div id="sl" class="hid"></div><button id="st" class="hid">Commencer</button><a id="sp" class="hid" target="_blank" rel="noopener" href="https://open.spotify.com/track/2lTm559tuIvatlT1u0JYG2">Écouter plutôt dans Spotify</a></div>
 <div id="pr" class="hid"></div><main id="app"></main><div id="dk" class="hid"><span id="ds" style="width:160px;flex:none"></span><p></p><button id="nx">Suivant</button></div>
 <script>{
-// ===== TEXTE DU BANDEAU DU BOOSTER : change seulement les mots entre les guillemets =====
-const BANDEAU = "CENSURÉ";
+// ===== TEXTES DE LA CARTE DU BOOSTER : change seulement les mots entre les guillemets =====
+const BANDEAU = "CENSURÉ";              // laisse "" pour enlever le bandeau
+const TITRE = "L’ombre mystérieuse";
+const SOUS_TITRE = "Ultra rare, exemplaire 1 sur 1";
 // ========================================================================================
 const $=x=>document.getElementById(x),esc=s=>String(s).replace(/ ([:?!])/g,'\u00a0$1').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const R='repeating-radial-gradient(circle at 50% 50%,',C='repeating-conic-gradient(from 0deg at 50% 50%,';
@@ -88,7 +90,7 @@ function booster(){
  const gone=()=>{ca.remove();pk.remove();ms.classList.add('s');hi.textContent='Cette carte n’existe plus nulle part'};
  let used=0;try{used=localStorage.getItem('wr-x')}catch{}if(used){gone();return}
  let im=null;const pret=media('m2/x.bin',0).then(async u=>{im=new Image;im.src=u;await im.decode();draw()}).catch(()=>{});
- const draw=()=>{x.fillStyle='#1d0309';x.fillRect(0,0,W,H);x.drawImage(im,12,12,276,318);x.fillStyle='#ffd91a';x.save();x.translate(150,292);x.rotate(-.09);x.fillRect(-170,-20,340,42);x.fillStyle='#1d0309';let z=27;do x.font=`800 ${z}px Anybody,sans-serif`;while(x.measureText(BANDEAU).width>262&&--z>9);x.textAlign='center';x.fillText(BANDEAU,0,z*.36+1);x.restore();x.fillStyle='#ffd91a';x.textAlign='left';x.font='800 24px Anybody,sans-serif';x.fillText('L’ombre mystérieuse',16,364);x.font='700 15px Figtree,sans-serif';x.fillStyle='#fff';x.fillText('Ultra rare, exemplaire 1 sur 1',16,386)};
+ const draw=()=>{x.fillStyle='#1d0309';x.fillRect(0,0,W,H);const e=Math.max(276/im.naturalWidth,318/im.naturalHeight),sw=276/e,sh=318/e;x.drawImage(im,(im.naturalWidth-sw)/2,(im.naturalHeight-sh)*.4,sw,sh,12,12,276,318);if(BANDEAU){x.fillStyle='#ffd91a';x.save();x.translate(150,292);x.rotate(-.09);x.fillRect(-170,-20,340,42);x.fillStyle='#1d0309';let z=27;do x.font=`800 ${z}px Anybody,sans-serif`;while(x.measureText(BANDEAU).width>262&&--z>9);x.textAlign='center';x.fillText(BANDEAU,0,z*.36+1);x.restore()}x.fillStyle='#ffd91a';x.textAlign='left';x.font='800 24px Anybody,sans-serif';x.fillText(TITRE,16,364,268);x.font='700 15px Figtree,sans-serif';x.fillStyle='#fff';x.fillText(SOUS_TITRE,16,386,268)};
  let x0=null,go=0;
  pk.addEventListener('pointerdown',e=>{x0=e.clientX;pk.setPointerCapture(e.pointerId)});
  pk.addEventListener('pointermove',e=>{if(x0===null||go)return;const d=e.clientX-x0;pk.querySelector('.tp').style.transform=`translateX(${d/6}px) rotate(${d/30}deg)`;if(Math.abs(d)>90)open()});
