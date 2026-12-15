@@ -35,7 +35,7 @@ section .hd>*{transform:translateY(24px);opacity:0;transition:.6s cubic-bezier(.
 #go{position:fixed;inset:0;z-index:20;background:#ff3d2e;color:#1d0309;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:28px 24px calc(env(safe-area-inset-bottom) + 28px);overflow:auto}
 #go h1{font-size:clamp(42px,13vw,76px)}#go p{margin:0;font-weight:700;font-size:17px;max-width:40ch}#go button{background:#1d0309;color:#fff;align-self:flex-start}
 #sl{width:min(100%,420px);aspect-ratio:16/9;flex:none}
-#cf{display:flex;flex-wrap:wrap;gap:12px}#ci{width:210px;min-height:58px;border:3px solid #1d0309;border-radius:16px;background:#fff;color:#1d0309;font:800 28px Anybody,Figtree;letter-spacing:.08em;text-align:center}#ci::placeholder{color:#1d030966}#go #cf button{align-self:center}#sp{color:inherit;font-weight:700;min-height:44px;display:flex;align-items:center;align-self:flex-start;text-underline-offset:4px}.hid,.spot .so{display:none!important}#ds a{color:#fff;font-weight:700;display:flex;min-height:48px;align-items:center;text-underline-offset:4px}
+#cf{display:flex;flex-wrap:wrap;gap:12px}#ci{width:210px;min-height:58px;border:3px solid #1d0309;border-radius:16px;background:#fff;color:#1d0309;font:800 28px Anybody,Figtree;letter-spacing:.08em;text-align:center}#ci::placeholder{color:#1d030966}#go #cf button{align-self:center}#sp{color:inherit;font-weight:700;min-height:44px;display:flex;align-items:center;align-self:flex-start;text-underline-offset:4px}.hid{display:none!important}#ds a{color:#fff;font-weight:700;display:flex;min-height:48px;align-items:center;text-underline-offset:4px}
 .bo{flex:1;display:grid;place-items:center;position:relative;min-height:0}
 .st{position:relative;height:min(calc(100dvh - 380px),430px);aspect-ratio:3/4}
 .pk{position:absolute;inset:0;z-index:3;cursor:grab;touch-action:none;transition:transform .9s cubic-bezier(.6,0,.9,.4),opacity .9s;background:none;padding:0;border-radius:0;min-height:0;display:block;width:100%}
@@ -76,13 +76,7 @@ const iv=b=>new Uint8Array(b,0,12);let key,data;
 const dec=async f=>{const r=await fetch(f,{cache:'no-cache'});if(!r.ok)throw Error('réseau');const b=await r.arrayBuffer();return crypto.subtle.decrypt({name:'AES-GCM',iv:iv(b)},key,new Uint8Array(b,12))};
 const mem={};const media=(f,v)=>mem[f]??=dec(f).then(b=>URL.createObjectURL(new Blob([b],{type:v?'video/mp4':'image/jpeg'}))).catch(e=>{delete mem[f];throw e});
 const fail=(a,b)=>{$('h').textContent=a;$('p').textContent=b};
-let spot=0;// Avec Spotify : le son des vidéos passe par Web Audio, que l'iPhone mélange avec les autres applis
-let ctx;const sons={};
-const jouer=async w=>{const jeton=w.jeton={},v=w.querySelector('video'),b=w.querySelector('.so'),f=w.querySelector('.k').dataset.f.replace('.bin','a.bin');
- b.textContent='Un instant';son('ambient');ctx??=new(window.AudioContext||window.webkitAudioContext);ctx.resume();
- try{const buf=await(sons[f]??=dec(f).then(d=>new Promise((ok,ko)=>ctx.decodeAudioData(d,ok,ko))));if(w.jeton!==jeton)return;
-  const s=w.source=ctx.createBufferSource();s.buffer=buf;s.loop=true;s.connect(ctx.destination);v.currentTime=0;v.play().catch(()=>{});s.start();b.textContent='Couper le son'}catch{delete sons[f];if(w.jeton===jeton){w.jeton=null;b.textContent='Son'}}};
-const taire=w=>{w.jeton=null;try{w.source?.stop()}catch{}w.source=null;w.querySelector('.so').textContent='Son'};
+let spot=0;// Avec Spotify : le son d'une vidéo coupe la chanson, à relancer avec « Ouvrir Spotify »
 const son=t=>{try{if(spot&&navigator.audioSession)navigator.audioSession.type=t}catch{}};const yt=f=>spot&&f==='playVideo'?0:$('yt')?.contentWindow?.postMessage(JSON.stringify({event:'command',func:f,args:[]}),'https://www.youtube-nocookie.com');
 const place=()=>{const y=$('yt');if(!y)return;const r=$($('go').classList.contains('hid')?'ds':'sl').getBoundingClientRect();if($('go').classList.contains('hid'))Object.assign(y.style,{left:r.left+'px',top:'auto',bottom:'calc(env(safe-area-inset-bottom) + 11px)',width:'160px',height:'90px'});else Object.assign(y.style,{left:r.left+'px',top:r.top+'px',bottom:'auto',width:r.width+'px',height:r.height+'px'})};
 const card=m=>`<div class="w"><button class="k" style="--r:${m.r}" aria-label="Retourner la carte" data-f="${m.f}" data-v="${m.v}"><span class="n"><span>${m.v?'<video muted loop playsinline preload="none"></video>':'<img alt="">'}</span><span class="v"><b>${esc(m.p)}</b><span>${esc(m.d)}</span></span></span></button>${m.v&&m.a?'<button class="so">Son</button>':''}</div>`;
@@ -92,11 +86,11 @@ function build(){
  const io=new IntersectionObserver(es=>{for(const e of es){e.target.classList.toggle('on',e.isIntersecting);if(e.isIntersecting){now=q.indexOf(e.target);bars.forEach((b,i)=>b.classList.toggle('x',i<=now));$('nx').classList.toggle('hid',now===q.length-1);$('nx').textContent=now===q.length-2?'Une surprise':'Suivant';if(now>=q.length-3)photosCadeau();q[now+1]?.querySelectorAll('.k').forEach((k,i)=>i<3&&load(k));for(const n of[2,3])q[now+n]?.matches('.anniv')&&load(q[now+n].querySelector('.k'))}}},{root:$('app'),threshold:.6});q.forEach(s=>io.observe(s));
  const load=async k=>{if(k.dataset.l)return;k.dataset.l=1;try{const u=await media(k.dataset.f,+k.dataset.v),e=k.querySelector('img,video');e.src=u;if(k.vis&&e.play)e.play().catch(()=>{})}catch{delete k.dataset.l;setTimeout(()=>k.near&&load(k),2500)}};
  const near=new IntersectionObserver(es=>{for(const e of es){e.target.near=e.isIntersecting;if(e.isIntersecting)load(e.target)}},{rootMargin:'30% 100%'});
- const vis=new IntersectionObserver(es=>{for(const e of es){const k=e.target,v=k.querySelector('video');k.vis=e.isIntersecting;if(!v)continue;if(k.vis)v.src&&v.play().catch(()=>{});else{v.pause();if(!v.muted)mute(k.parentNode);if(k.parentNode.jeton)taire(k.parentNode)}}},{threshold:.5});
+ const vis=new IntersectionObserver(es=>{for(const e of es){const k=e.target,v=k.querySelector('video');k.vis=e.isIntersecting;if(!v)continue;if(k.vis)v.src&&v.play().catch(()=>{});else{v.pause();if(!v.muted)mute(k.parentNode)}}},{threshold:.5});
  document.querySelectorAll('.k').forEach(k=>{near.observe(k);vis.observe(k)});
- const mute=w=>{w.querySelector('video').muted=true;w.querySelector('.so').textContent='Son';yt('playVideo')};
+ const mute=w=>{w.querySelector('video').muted=true;w.querySelector('.so').textContent='Son';son('ambient');yt('playVideo')};
  $('app').addEventListener('click',e=>{const s=e.target.closest('.so'),k=e.target.closest('.k');
-  if(s){const w=s.parentNode,v=w.querySelector('video');if(spot){if(w.jeton)taire(w);else{document.querySelectorAll('.w').forEach(x=>x.jeton&&taire(x));jouer(w)}}else if(v.muted){v.currentTime=0;v.muted=false;v.play();s.textContent='Couper le son';yt('pauseVideo')}else mute(w)}
+  if(s){const w=s.parentNode,v=w.querySelector('video');if(v.muted){son('playback');v.currentTime=0;v.muted=false;v.play();s.textContent='Couper le son';yt('pauseVideo')}else mute(w)}
   else if(k)k.classList.toggle('r');else if(e.target.id==='re')q[0].scrollIntoView({behavior:'smooth'})});
  $('nx').onclick=()=>q[now+1]?.scrollIntoView({behavior:'smooth'});
  addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();q[now+(e.key==='ArrowDown'?1:-1)]?.scrollIntoView({behavior:'smooth'})}});
@@ -139,7 +133,7 @@ function booster(){
    x.putImageData(o,0,0);for(let i=sp.length;i--;){const e=sp[i];e[0]+=e[2];e[1]+=e[3];e[4]-=.02;if(e[4]<=0){sp.splice(i,1);continue}x.fillStyle=`rgba(255,${120+e[4]*120|0},40,${e[4]})`;x.fillRect(e[0],e[1],3,3)}
    if(p<1.16||sp.length)requestAnimationFrame(fr);else done()})(t0)})}}
 // Si le site a changé depuis la dernière visite, recharge la page une fois
-const VERSION='2026-12-16-2';
+const VERSION='2026-12-16-3';
 (async()=>{try{const t=await(await fetch('./',{cache:'reload'})).text(),v=t.match(/VERSION='([^']+)'/)?.[1];if(v&&v!==VERSION&&sessionStorage.getItem('wr-v')!==v){sessionStorage.setItem('wr-v',v);location.reload();return}}catch{}
 const h=location.hash.slice(1);if(!h){fail('Presque','Scanne le QR code de ta carte pour ouvrir ton Wrapped.');return}
  let base,sel;try{const b=atob(h.replace(/-/g,'+').replace(/_/g,'/'));sel=Uint8Array.from(b,c=>c.charCodeAt(0))}catch{}if(sel?.length!==16){fail('Lien incomplet','Scanne de nouveau le QR code de ta carte.');return}
@@ -152,7 +146,7 @@ const h=location.hash.slice(1);if(!h){fail('Presque','Scanne le QR code de ta ca
  build();$('h').innerHTML=esc(data.n)+',<br>ton Wrapped est prêt';$('p').textContent='Lance notre chanson, puis commence';$('sl').classList.remove('hid');$('st').classList.remove('hid');$('sp').classList.remove('hid');
  const f=document.createElement('iframe');f.id='yt';f.title='Notre chanson';f.allow='autoplay; encrypted-media; picture-in-picture';f.referrerPolicy='strict-origin-when-cross-origin';f.src=`https://www.youtube-nocookie.com/embed/${data.y}?playsinline=1&enablejsapi=1&loop=1&playlist=${data.y}&rel=0&origin=${encodeURIComponent(location.origin)}`;document.body.append(f);place();
  document.fonts?.ready.then(place);addEventListener('resize',place);
- const modeSpotify=()=>{spot=1;son('ambient');try{sessionStorage.setItem('wr-s',1)}catch{}$('yt')?.remove();$('sl').classList.add('hid');$('p').textContent='Lance la chanson dans Spotify, puis reviens ici';document.body.classList.add('spot');$('ds').innerHTML='<a target="_blank" rel="noopener" href="'+$('sp').href+'">Ouvrir Spotify</a>';$('ds').style.cssText+='font-size:14px;font-weight:700'};
+ const modeSpotify=()=>{spot=1;son('ambient');try{sessionStorage.setItem('wr-s',1)}catch{}$('yt')?.remove();$('sl').classList.add('hid');$('p').textContent='Lance la chanson dans Spotify, puis reviens ici';document.body.classList.add('spot');$('ds').innerHTML='<a target="_blank" rel="noopener" href="'+$('sp').href+'">Relancer la chanson dans Spotify</a>';$('ds').style.cssText+='font-size:14px;font-weight:700'};
  $('sp').onclick=modeSpotify;try{if(sessionStorage.getItem('wr-s'))modeSpotify()}catch{}
  $('st').onclick=()=>{yt('playVideo');$('go').classList.add('hid');$('pr').classList.remove('hid');$('dk').classList.remove('hid');place()}})();
 }</script></body></html>
